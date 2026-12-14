@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111713"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gym Buddy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Gym Buddy</title>
+<style>
+:root{color-scheme:dark;--bg:#0e1310;--panel:#171f1a;--panel2:#202b23;--line:#2c3a30;--text:#f2f6f1;--muted:#a5b3a8;--green:#a6f36b;--green2:#70c83e;--red:#ff887d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button,input,select{font:inherit}button{border:0;border-radius:14px;padding:13px 15px;background:var(--green);color:#14200f;font-weight:750;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button.danger{background:#462522;color:#ffd9d4}
+header{padding:22px 18px 12px;display:flex;justify-content:space-between;align-items:center}h1{font-size:25px;margin:0;letter-spacing:-.7px}h2{font-size:20px;margin:0 0 12px}h3{font-size:16px;margin:0}.tag{color:var(--green);font-size:11px;letter-spacing:1.6px;font-weight:800}.muted{color:var(--muted)}small{font-size:12px;color:var(--muted)}main{padding:8px 16px 100px;max-width:760px;margin:auto}.view{display:none}.view.active{display:block}.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0}.hero{background:linear-gradient(135deg,#203125,#151d18);border-color:#405b42}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--panel2);padding:12px;border-radius:15px}.stat strong{font-size:24px;display:block}.day{display:flex;justify-content:space-between;align-items:center;padding:15px;background:var(--panel);border:1px solid var(--line);border-radius:16px;margin:9px 0;gap:12px}.day button{white-space:nowrap}.tabs{position:fixed;bottom:0;left:0;right:0;background:#111813f2;backdrop-filter:blur(15px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}.tabs button{background:transparent;color:var(--muted);padding:8px 9px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px}.tabs button.active{color:var(--green)}.tabs span{font-size:19px}.row{display:flex;gap:9px;align-items:center}.between{justify-content:space-between}.field{width:100%;background:#0e1510;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;margin:5px 0 10px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.exercise{padding:13px 0;border-bottom:1px solid var(--line)}.exercise:last-child{border:0}.pill{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:5px 8px;color:var(--muted)}.big{font-size:34px;font-weight:850;letter-spacing:-1px}.setrow{display:grid;grid-template-columns:32px 1fr 1fr 1fr;gap:7px;align-items:center;margin:8px 0}.setrow input{min-width:0;text-align:center;padding:11px 3px}.coach{background:#1c2a1e;border:1px solid #3b6040;border-radius:16px;padding:14px;margin:12px 0;line-height:1.45}.timer{font-size:42px;font-weight:850;text-align:center;margin:12px}.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.5}.exercise button{padding:8px 10px;font-size:12px}.listitem{padding:12px 0;border-bottom:1px solid var(--line)}@media(min-width:650px){main{padding-top:18px}.tabs{left:50%;transform:translateX(-50%);width:min(760px,100%);border-radius:18px 18px 0 0}}
+.setrow{grid-template-columns:30px 1fr 1fr 96px}.setrow input.field{font-size:19px;padding:13px 3px;margin:0}.setbtn{padding:14px 6px;min-height:52px;font-size:15px}.setbtn.done{background:#25402a;color:var(--green);border:1px solid #3b6040}.setrow.done input{border-color:#3b6040;background:#13251a}.timer.run{color:var(--green)}.check{display:flex;gap:10px;align-items:center;margin:12px 0 4px;font-size:14px;color:var(--muted)}.check input{width:20px;height:20px}.ver{text-align:center;margin:18px 0 0}
+</style></head>
+<body>
+<header><div><div class="tag">YOUR PERSONAL TRAINING COMPANION</div><h1>GYM <span style="color:var(--green)">BUDDY</span></h1></div><div class="pill" id="status">Klaar om te trainen</div></header>
+<main>
+<section id="home" class="view active">
+ <div class="card hero"><div class="tag">WELKOM TERUG</div><h2 style="font-size:25px;margin:7px 0">Tijd om sterker te worden.</h2><p class="muted" style="margin:0 0 15px">Je schema staat klaar. Jij doet het werk, ik houd je progressie bij.</p><div class="stats"><div class="stat"><strong id="statDays">4</strong><small>trainingsdagen</small></div><div class="stat"><strong id="statExercises">29</strong><small>oefeningen</small></div><div class="stat"><strong id="statSessions">0</strong><small>trainingen gelogd</small></div></div></div>
+ <h2>Jouw trainingsweek</h2><div id="dayList"></div>
+ <div class="card"><h3>🎧 Jouw stemcoach</h3><p class="muted">Kies de prettigste Nederlandse stem die je browser aanbiedt. De coach spreekt voortaan in korte, afwisselende zinnen met meer nadruk en pauzes.</p>
+ <label class="check"><input type="checkbox" id="voiceOn" checked onchange="saveVoiceSettings()"><span>Coach spreekt hardop mee (uit = alleen tekst op het scherm)</span></label>
+ <label class="check"><input type="checkbox" id="pepOn" checked onchange="saveVoiceSettings()"><span>Coach pept me af en toe op tijdens een set</span></label>
+ <label><small>Beschikbare stem</small></label><select class="field" id="voiceSelect" onchange="saveVoiceSettings()"><option value="">Nederlandse standaardstem</option></select>
+ <div class="grid2"><div><label><small>Spreektempo</small></label><input class="field" id="voiceRate" type="range" min="0.85" max="1.2" step="0.05" value="1.05" oninput="saveVoiceSettings();$('rateValue').textContent=this.value+'×'"><small id="rateValue">1.05×</small></div>
+ <div><label><small>Stemhoogte</small></label><input class="field" id="voicePitch" type="range" min="0.85" max="1.2" step="0.05" value="1.08" oninput="saveVoiceSettings();$('pitchValue').textContent=this.value"><small id="pitchValue">1.08</small></div></div>
+ <button class="secondary" onclick="testCoachVoice()">▶ Luister naar coach</button>
+ <p class="notice">De beschikbare stemkwaliteit hangt af van je apparaat en browser. Deze instellingen veranderen tempo en toonhoogte; voor een echt andere stem kies je hierboven een andere stem.</p></div>
+<p class="notice ver" id="appVersion"></p>
+</section>
+<section id="plans" class="view"><h2>Mijn schema</h2><p class="muted">Je oorspronkelijke vier trainingsdagen zijn overgenomen. Oefeningen zijn niet inhoudelijk aangepast, behalve de twee door jou bevestigde namen.</p><div id="planList"></div></section>
+<section id="workout" class="view">
+ <div class="row between"><div><div class="tag">TRAININGSMODUS</div><h2 id="workoutTitle">Training</h2></div><button class="ghost" onclick="endWorkout()">Stop</button></div>
+ <div class="card"><div class="row between"><span class="pill" id="exerciseCount">Oefening 1</span><span class="pill" id="lastResult">Nog geen historie</span></div><h2 id="exerciseName" style="font-size:23px;margin:12px 0 3px"></h2><p class="muted" id="equipment" style="margin:0 0 4px"></p><p class="notice" id="prevSets" style="margin:0 0 8px"></p>
+ <div class="grid2"><div><small>Doelsets</small><div class="big" id="targetSets">3</div></div><div><small>Doelherhalingen</small><div class="big" id="targetReps">10</div></div></div>
+ <div class="coach" id="coachText">Klaar? We gaan beginnen.</div>
+ <div class="row between"><h3>Sets</h3><small>kg · herhalingen · tik op Klaar</small></div><div id="setInputs"></div>
+ <div class="timer" id="timer">01:30</div>
+ <div class="row"><button class="secondary" style="flex:1" onclick="adjustRest(-15)">−15 s</button><button class="secondary" style="flex:2" id="restBtn" onclick="toggleRest()">Rust starten</button><button class="secondary" style="flex:1" onclick="adjustRest(15)">+15 s</button></div>
+ <label class="check"><input type="checkbox" id="autoRest" checked onchange="saveVoiceSettings()"><span>Rusttimer start automatisch na elke set</span></label>
+ <div class="row" style="margin-top:10px"><button class="secondary" style="flex:1" onclick="speakCoach()">🎧 Herhaal coach</button><button style="flex:1" onclick="nextExercise()">Volgende →</button></div>
+ <div class="row" style="margin-top:9px"><button class="ghost" style="flex:1" onclick="prevExercise()">← Vorige</button><button class="ghost" style="flex:1" onclick="finishDay()">Training afronden</button></div></div>
+</section>
+<section id="progress" class="view"><h2>Mijn ontwikkeling</h2><div class="card"><div class="stats"><div class="stat"><strong id="progressSessions">0</strong><small>trainingen</small></div><div class="stat"><strong id="progressSets">0</strong><small>sets gelogd</small></div><div class="stat"><strong id="progressPR">—</strong><small>hoogste gewicht</small></div></div></div><h3>Beste set per oefening</h3><div class="card" id="recordsList"></div><h3>Recente prestaties</h3><div class="card" id="historyList"><p class="muted">Je eerste training moet nog gelogd worden.</p></div><div class="card"><h3>Back-up van je gegevens</h3><p class="notice">Exporteer regelmatig een back-up. De gegevens staan lokaal op dit apparaat.</p><div class="row"><button onclick="exportData()">Export JSON</button><label class="secondary" style="padding:13px;border-radius:14px;font-weight:700">Importeer<input type="file" accept="application/json" style="display:none" onchange="importData(event)"></label></div></div></section>
+<section id="library" class="view"><h2>Oefeningenbibliotheek</h2><input class="field" id="search" placeholder="Zoek oefening of apparaat..." oninput="renderLibrary()"><div id="libraryList"></div><p class="notice">Alternatieven zijn in deze eerste versie handmatig te kiezen op basis van spiergroep en materiaal. De AI-zoekfunctie voegen we later toe; we verzinnen geen één-op-één vervanging zonder jouw akkoord.</p></section>
+</main>
+<nav class="tabs"><button class="active" data-tab="home"><span>⌂</span>Home</button><button data-tab="plans"><span>▤</span>Schema</button><button data-tab="library"><span>⌕</span>Oefeningen</button><button data-tab="progress"><span>↗</span>Progressie</button></nav>
+<script>
+const APP_VERSION='1.3';
+const DEFAULT_SCHEMA = [{"day": "Maandag borst en rug", "exercise": "Drukken - bank schuin omlaag", "equipment": "Halter", "sets": 4, "reps": "8", "weight": 30, "displayName": "Decline bench press (oorspronkelijke naam: Drukken)"}, {"day": "Maandag borst en rug", "exercise": "Roeien", "equipment": "Low Row Sel", "sets": 4, "reps": "8", "weight": 80}, {"day": "Maandag borst en rug", "exercise": "Chest press - schuine bank", "equipment": "Dumbbells", "sets": 3, "reps": "10", "weight": 28}, {"day": "Maandag borst en rug", "exercise": "Trekken", "equipment": "Lat Machine Elt", "sets": 3, "reps": "10", "weight": 60}, {"day": "Maandag borst en rug", "exercise": "Shoulder press - zittend", "equipment": "Halter", "sets": 3, "reps": "10", "weight": 45}, {"day": "Maandag borst en rug", "exercise": "Afwisselende arm curl - zittend", "equipment": "Dumbbells", "sets": 3, "reps": "12", "weight": 14}, {"day": "Maandag borst en rug", "exercise": "Push-down - T bar", "equipment": "Cable Stations 4", "sets": 2, "reps": "12", "weight": 20}, {"day": "Dinsdag benen en core", "exercise": "Stoten", "equipment": "Leg Press Sel", "sets": 4, "reps": "8", "weight": 110, "displayName": "Leg press (oorspronkelijke naam: Stoten)"}, {"day": "Dinsdag benen en core", "exercise": "Bulgaarse split squat", "equipment": "Plyo box", "sets": 4, "reps": "8", "weight": null}, {"day": "Dinsdag benen en core", "exercise": "Roemeense deadlift", "equipment": "Halter", "sets": 3, "reps": "8", "weight": 70}, {"day": "Dinsdag benen en core", "exercise": "Leg curl", "equipment": "Leg Curl/Leg Extension", "sets": 3, "reps": "10", "weight": 55}, {"day": "Dinsdag benen en core", "exercise": "Calf raise", "equipment": "Vrije oefening", "sets": 3, "reps": "24", "weight": null}, {"day": "Dinsdag benen en core", "exercise": "Chest fly - één arm", "equipment": "Cable Crossover", "sets": 3, "reps": "12", "weight": 12.5}, {"day": "Dinsdag benen en core", "exercise": "Bird dog", "equipment": "Vrije oefening", "sets": 3, "reps": "12", "weight": null}, {"day": "Donderdag bovenlichaam", "exercise": "Stoten", "equipment": "Incline Chest Press Pure", "sets": 3, "reps": "12", "weight": 27.5, "displayName": "Incline chest press (oorspronkelijke naam: Stoten)"}, {"day": "Donderdag bovenlichaam", "exercise": "Roeien - triangel", "equipment": "Cable Stations 4", "sets": 3, "reps": "12", "weight": 50}, {"day": "Donderdag bovenlichaam", "exercise": "Chest fly", "equipment": "Pectoral/Reverse Fly", "sets": 4, "reps": "15", "weight": 25}, {"day": "Donderdag bovenlichaam", "exercise": "Trekken - driehoek", "equipment": "Lat Machine Elt", "sets": 3, "reps": "12", "weight": 55}, {"day": "Donderdag bovenlichaam", "exercise": "Zijwaarts heffen", "equipment": "Dumbbells", "sets": 4, "reps": "15", "weight": 6}, {"day": "Donderdag bovenlichaam", "exercise": "Face pull", "equipment": "Cable Stations 4", "sets": 3, "reps": "15", "weight": 15}, {"day": "Donderdag bovenlichaam", "exercise": "Hammer curl", "equipment": "Dumbbells", "sets": 3, "reps": "12", "weight": 14}, {"day": "Donderdag bovenlichaam", "exercise": "Push-down - T bar", "equipment": "Cable Stations 4", "sets": 3, "reps": "12", "weight": 20}, {"day": "Vrijdag full body", "exercise": "Goblet squat", "equipment": "Dumbbells", "sets": 3, "reps": "15", "weight": 26}, {"day": "Vrijdag full body", "exercise": "Bench press", "equipment": "Dumbbells", "sets": 3, "reps": "10", "weight": 28}, {"day": "Vrijdag full body", "exercise": "Roeien - T-stang", "equipment": "Cable Stations 4", "sets": 3, "reps": "10", "weight": 50}, {"day": "Vrijdag full body", "exercise": "Walking lunges", "equipment": "Vrije oefening", "sets": 3, "reps": "12", "weight": null}, {"day": "Vrijdag full body", "exercise": "Shoulder press - zittend", "equipment": "Halter", "sets": 3, "reps": "10", "weight": 50}, {"day": "Vrijdag full body", "exercise": "Farmer carry", "equipment": "Kettlebell", "sets": 3, "reps": "10", "weight": 24}, {"day": "Vrijdag full body", "exercise": "Met armen omhoog en omlaag - in plank", "equipment": "Vrije oefening", "sets": 3, "reps": "30", "weight": null}];
+let db={version:2,schema:DEFAULT_SCHEMA,logs:[],sessions:[]};
+let currentDay=null,currentIndex=0,sessionStart=null,sessionSets={},sessionTypes={};
+let restInterval=null,restEnd=0,restLeft=90,restSecs=90,restRunning=false;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const fmt=n=>String(n).replace('.',',');
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const e1rm=(w,r)=>w>0?w*(1+r/30):r;
+const exKey=(day,ex)=>day+'|'+ex;
+function keyOf(x){return exKey(x.day,x.exercise)}
+function label(x){return x.displayName||x.exercise}
+function spokenName(x){return label(x).replace(/\s*\(.*?\)\s*/g,' ').replace(/\s+-\s+/g,', ').trim()}
+
+/* ---------- Gegevens laden, migreren, opslaan ---------- */
+function migrate(){
+  if(!Array.isArray(db.schema))db.schema=DEFAULT_SCHEMA;
+  if(!Array.isArray(db.logs))db.logs=[];
+  if(!Array.isArray(db.sessions))db.sessions=[];
+  // Afgesproken naam voor 'Drukken' op de decline bench
+  db.schema.forEach(x=>{if(x.exercise==='Drukken - bank schuin omlaag'&&!x.displayName)x.displayName='Decline bench press (oorspronkelijke naam: Drukken)';});
+  // Elke oefening krijgt een eigen sleutel (dag + naam), zodat twee oefeningen met dezelfde naam ('Stoten') niet door elkaar lopen
+  db.logs.forEach(l=>{if(!l.exId)l.exId=exKey(l.day,l.exercise);});
+  db.version=2;
+}
+function load(){try{const saved=store.get('gymBuddyData',null);if(saved){db={...db,...JSON.parse(saved)};}}catch(e){}
+  migrate();persist();
+  restSecs=clamp(Number(store.get('gymBuddyRestSecs',90))||90,15,600);restLeft=restSecs;
+  renderAll();updateTimer();$('appVersion').textContent='Gym Buddy v'+APP_VERSION;}
+function persist(){try{localStorage.setItem('gymBuddyData',JSON.stringify(db))}catch(e){$('status').textContent='Opslaan mislukt'}}
+function days(){return [...new Set(db.schema.map(x=>x.day))]}
+function show(tab){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(tab).classList.add('active');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab==='progress')renderProgress();if(tab==='library')renderLibrary();window.scrollTo(0,0)}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+function renderAll(){renderHome();renderPlans();renderProgress();$('statExercises').textContent=db.schema.length;$('statDays').textContent=days().length;$('statSessions').textContent=db.sessions.length}
+function renderHome(){$('dayList').innerHTML=days().map(d=>`<div class="day"><div><b>${esc(d)}</b><br><small>${db.schema.filter(x=>x.day===d).length} oefeningen</small></div><button onclick="beginWorkout('${encodeURIComponent(d)}')">Start training</button></div>`).join('')}
+function renderPlans(){$('planList').innerHTML=days().map(d=>`<div class="card"><h3>${esc(d)}</h3>${db.schema.filter(x=>x.day===d).map(x=>`<div class="exercise"><div class="row between"><b>${esc(label(x))}</b><span class="pill">${x.sets} × ${esc(x.reps)}</span></div><small>${esc(x.equipment)} · ${x.weight==null?'gewicht niet ingevuld':x.weight+' kg'}</small></div>`).join('')}</div>`).join('')}
+
+/* ---------- Eerdere prestaties ---------- */
+function sk(l){return l.sid||String(l.date).slice(0,10)}
+function logsFor(key){return db.logs.filter(l=>l.exId===key)}
+function priorSession(key){
+  const ls=logsFor(key).filter(l=>sk(l)!==sessionStart);
+  if(!ls.length)return null;
+  const last=sk(ls[ls.length-1]);
+  return ls.filter(l=>sk(l)===last).sort((a,b)=>a.set-b.set);
+}
+function topSet(sets){return sets.reduce((a,b)=>e1rm(b.weight,b.reps)>e1rm(a.weight,a.reps)?b:a)}
+function prevLine(sets){return sets.map(s=>`${s.weight>0?fmt(s.weight)+' kg':'eigen gewicht'} × ${s.reps}`).join(' · ')}
+const isWorse=t=>t==='fewerReps'||t==='lighter';
+function evaluateSet(x,i,w,r){
+  const key=keyOf(x);
+  const prev=priorSession(key);
+  const others=logsFor(key).filter(l=>!(l.sid===sessionStart&&l.set===i+1));
+  const hist=others.filter(l=>sk(l)!==sessionStart);
+  if(!hist.length)return {type:'first'};
+  const score=e1rm(w,r);
+  const ps=prev?(prev.find(s=>s.set===i+1)||prev[prev.length-1]):null;
+  let cmp={type:'same'};
+  if(ps){
+    if(w===ps.weight){const d=r-ps.reps;cmp=d>0?{type:'moreReps',n:d}:d<0?{type:'fewerReps',n:-d}:{type:'same'}}
+    else cmp=w>ps.weight?{type:'heavier',kg:w-ps.weight}:{type:'lighter'};
+  }
+  if(score>Math.max(...others.map(l=>e1rm(l.weight,l.reps)))+0.01)return {...cmp,type:'pr',cmpType:cmp.type};
+  return cmp;
+}
+
+/* ---------- Coachzinnen: per situatie meerdere varianten ---------- */
+const repsTxt=n=>n===1?'één herhaling':n+' herhalingen';
+const kgTxt=n=>fmt(n)+' kilo';
+const resTxt=(w,r)=>w>0?`${kgTxt(w)} voor ${r} herhalingen`:`${r} herhalingen`;
+const BANK={
+ first:[c=>`Eerste keer op deze oefening. ${cap(resTxt(c.w,c.r))}. Dat is je startpunt, en dat gaan we de komende weken omhoog trekken.`,c=>`Genoteerd. Nu hebben we een meetlat. Volgende keer wil ik hier meer zien.`,c=>`Goed begin. Houd de uitvoering strak, dan bouwen we dit uit.`],
+ moreReps:[c=>`${cap(repsTxt(c.n))} erbij ten opzichte van vorige keer. Dat is vooruitgang, en die heb je zelf verdiend.`,c=>`Plus ${repsTxt(c.n)}. Zo hoort het. Houd dit vast.`,c=>`Sterker dan vorige keer, ${repsTxt(c.n)} meer. Dat kwam niet vanzelf, dat heb jij gedaan.`,c=>`Dat gaat de goede kant op. ${cap(repsTxt(c.n))} meer, en volgende set wil ik weer eentje bij zien.`],
+ heavier:[c=>`${cap(kgTxt(c.kg))} zwaarder dan vorige keer en je staat er nog. Dat is kracht.`,c=>`Zwaarder gewicht en toch een nette set. Zo ga je vooruit.`,c=>`Je schroeft het gewicht op en het staat er. Goed zo.`],
+ same:[c=>`Lekker bezig. Deze set zit erop. Op naar de volgende.`,c=>`Precies op het niveau van vorige keer. Stabiel, maar je kunt meer. Volgende set wil ik er eentje bij zien.`,c=>`Solide set. Neem je rust en dan weer scherp.`,c=>`Gedaan. Even herstellen, en dan wil ik meer zien.`],
+ fewerReps:[c=>`${cap(repsTxt(c.n))} minder dan vorige keer. Dit was niet je beste set, en dat weet je zelf ook. Volgende set weer scherp.`,c=>`Dat was minder. Geen ramp, wel een prikkel. Adem rustig, herpak je en haal het er weer uit.`,c=>`Zwaar? Dat hoort erbij. Maar je geeft nu niet op. De volgende set maak je goed.`,c=>`Eerlijk is eerlijk: dit kan beter. En ik weet dat jij dat kunt.`],
+ lighter:[c=>`Je zit lager in gewicht dan vorige keer. Is dat bewust, dan prima. Zo niet, dan ga je volgende keer weer omhoog.`,c=>`Lichter dan vorige keer. Zorg dan wel dat elke herhaling perfect is.`,c=>`Iets lichter dan de vorige keer. Kijk bij de volgende set of er weer wat bij kan.`],
+ pr:[c=>`Nieuw record! ${cap(resTxt(c.w,c.r))}. Dat is je sterkste set ooit op deze oefening.`,c=>`Persoonlijk record. ${cap(resTxt(c.w,c.r))}. Dat heb je zelf verdiend.`,c=>`Dit is je beste set tot nu toe. ${cap(resTxt(c.w,c.r))}. Hard werk dat zichtbaar wordt.`],
+ prMore:[c=>`Dat zijn ${repsTxt(c.n)} meer dan vorige keer.`,c=>`${cap(repsTxt(c.n))} erbij ten opzichte van vorige keer. Dat is vooruitgang.`],
+ prHeavier:[c=>`En ${kgTxt(c.kg)} zwaarder dan vorige keer.`,c=>`Je zit ${kgTxt(c.kg)} hoger dan vorige keer. Vooruitgang.`],
+ push:[c=>`Kom op, focus. Het wordt zwaar, en juist nu doe je het werk dat telt.`,c=>`Twee sets op rij onder je niveau. Ademhaling, schouders, techniek. Nu herpakken.`,c=>`Niet zakken nu. Neem je rust en laat me dan een scherpe set zien.`,c=>`Je bent moe, dat snap ik. Maar juist nu wordt het verschil gemaakt.`],
+ lastSet:[c=>`Dat was de laatste set. ${c.name} zit erop.`,c=>`Laatste set gedaan. Deze oefening is af.`,c=>`${c.name} is klaar. Goed doorgezet.`],
+ startPrev:[c=>`${c.name}. Vorige keer ${c.prevRes}. Vandaag wil ik daar iets bij zien.`,c=>`Volgende: ${c.name}. Je referentie is ${c.prevRes}. Verslaan die.`,c=>`${c.name}. Vorige keer ${c.prevRes}. Houd de techniek strak en ga ervoor.`],
+ startNew:[c=>`${c.name}. Nog geen cijfers. Kies een gewicht waarmee je netjes blijft bewegen en zet hem neer.`,c=>`Volgende oefening: ${c.name}. Eerste registratie, dus maak er een goed referentiepunt van.`,c=>`${c.name}. Begin gecontroleerd. Dit wordt je startpunt.`],
+ restEnd:[c=>`Rust voorbij. Pak het gewicht en ga.`,c=>`Tijd. Volgende set, strak en gecontroleerd.`,c=>`Genoeg gerust. Aan de slag.`,c=>`En door. Maak er een goede set van.`],
+ restEndLast:[c=>`Rust voorbij. Nog één set. Alles erin.`,c=>`Kom op, focus. Je bent er bijna. De laatste set wil ik hard zien.`],
+ pep:[c=>`Kom op, blijf strak.`,c=>`Adem door en niet haasten.`,c=>`Dit zijn de herhalingen die tellen.`,c=>`Volledige beweging, geen halve herhalingen.`,c=>`Houd je techniek vast. Je kunt dit.`,c=>`Doorzetten. Nog even.`,c=>`Focus. Rustig en gecontroleerd.`],
+ pepPrev:[c=>`Vorige keer haalde je ${c.reps}. Daar moet er eentje bij.`,c=>`Denk aan ${c.reps}. Dat is je getal van vorige keer. Verslaan die.`],
+ pepLast:[c=>`Laatste set. Alles erin.`,c=>`Dit is de laatste. Geef hem alles wat je hebt, met schone techniek.`],
+ greet:[c=>`${c.day}. ${c.count} oefeningen. Geen gedoe, gewoon aan de slag.`,c=>`Op het schema: ${c.day}. Goede techniek, volle aandacht. We beginnen.`,c=>`${c.day}. Je weet wat je moet doen. Eerste oefening, daar gaan we.`],
+ finishPr:[c=>`Training afgerond. ${c.sets} sets gelogd en ${c.prTxt}. Dat is een sterke dag. Eet goed en herstel.`,c=>`Klaar. ${cap(c.prTxt)} vandaag en ${c.sets} sets gedaan. Dat is hoe vooruitgang eruitziet.`],
+ finishBetter:[c=>`Training afgerond. ${c.sets} sets, waarvan ${c.better} beter dan vorige keer. Dat is vooruitgang.`,c=>`Goed werk vandaag. ${c.better} sets beter dan vorige keer. Herstel goed, tot de volgende.`],
+ finishPlain:[c=>`Training afgerond. ${c.sets} sets gedaan. Niet elke dag is een record, maar je was er en je hebt het werk gedaan. Herstel goed.`,c=>`Klaar. Zo bouw je de basis. Drink wat en tot de volgende keer.`],
+ finishNone:[c=>`Training afgerond, maar zonder gelogde sets. Zonder cijfers kan ik je volgende keer niet vertellen wat je moet verbeteren.`]
+};
+const lastPick={};
+function pick(cat,c){const arr=BANK[cat];let i;do{i=Math.floor(Math.random()*arr.length)}while(arr.length>1&&i===lastPick[cat]);lastPick[cat]=i;return arr[i](c||{})}
+function startMsg(x){const prev=priorSession(keyOf(x));if(prev&&prev.length){const t=topSet(prev);return pick('startPrev',{name:spokenName(x),prevRes:resTxt(t.weight,t.reps)})}return pick('startNew',{name:spokenName(x)})}
+
+/* ---------- Training ---------- */
+function current(){return db.schema.filter(x=>x.day===currentDay)[currentIndex]}
+function beginWorkout(encoded){currentDay=decodeURIComponent(encoded);currentIndex=0;sessionStart=new Date().toISOString();sessionSets={};sessionTypes={};stopRest();$('workoutTitle').textContent=currentDay;show('workout');renderExercise();$('status').textContent='Training actief';
+  speak(pick('greet',{day:currentDay,count:db.schema.filter(x=>x.day===currentDay).length})+' '+$('coachText').textContent);startSetPep(28000+Math.random()*10000)}
+function renderExercise(){const x=current();if(!x)return;const key=keyOf(x);
+  $('exerciseCount').textContent=`Oefening ${currentIndex+1} van ${db.schema.filter(y=>y.day===currentDay).length}`;
+  $('exerciseName').textContent=label(x);$('equipment').textContent=x.equipment;$('targetSets').textContent=x.sets;$('targetReps').textContent=x.reps;
+  const prev=priorSession(key);
+  if(prev&&prev.length){const t=topSet(prev);$('lastResult').textContent=`Vorige keer: ${t.weight>0?fmt(t.weight)+' kg':'eigen gewicht'} × ${t.reps}`;$('prevSets').textContent='Vorige keer: '+prevLine(prev)}
+  else{$('lastResult').textContent='Eerste registratie';$('prevSets').textContent=''}
+  $('coachText').textContent=startMsg(x);renderSetInputs();}
+function renderSetInputs(){const x=current(),key=keyOf(x),prev=priorSession(key);const drafts=sessionSets[key]||[];
+  $('setInputs').innerHTML=Array.from({length:x.sets},(_,i)=>{
+    let d=drafts[i];
+    if(!d){const ps=prev?(prev.find(s=>s.set===i+1)||prev[prev.length-1]):null;
+      d={w:ps?(ps.weight>0?String(ps.weight):''):(x.weight!=null?String(x.weight):''),r:ps?String(ps.reps):String(parseInt(x.reps)||''),logged:false};drafts[i]=d}
+    return `<div class="setrow${d.logged?' done':''}" id="row${i}"><b>${i+1}</b><input class="field" id="w${i}" type="text" inputmode="decimal" placeholder="${x.weight==null?'lichaam':'kg'}" value="${esc(d.w)}" oninput="markDirty(${i})"><input class="field" id="r${i}" type="text" inputmode="numeric" placeholder="reps" value="${esc(d.r)}" oninput="markDirty(${i})"><button class="setbtn${d.logged?' done':''}" id="sb${i}" onclick="logSet(${i})">${d.logged?'✓ Klaar':'Klaar'}</button></div>`}).join('');
+  sessionSets[key]=drafts}
+function captureDrafts(){const x=current();if(!x)return;const key=keyOf(x);const drafts=sessionSets[key]||[];
+  for(let i=0;i<x.sets;i++){const w=$('w'+i),r=$('r'+i);if(!w||!r)continue;drafts[i]={...(drafts[i]||{logged:false}),w:w.value,r:r.value}}
+  sessionSets[key]=drafts}
+function markDirty(i){const x=current();if(!x)return;const d=(sessionSets[keyOf(x)]||[])[i];if(d&&d.logged){d.logged=false;$('row'+i).classList.remove('done');const b=$('sb'+i);b.classList.remove('done');b.textContent='Opslaan'}}
+function loggedCount(x){const key=keyOf(x);let n=0;for(let i=0;i<x.sets;i++)if(sessionTypes[key+'#'+i])n++;return n}
+function logSet(i){
+  const x=current();if(!x)return;const key=keyOf(x);
+  captureDrafts();
+  const wRaw=$('w'+i).value.trim(),rRaw=$('r'+i).value.trim();
+  let wv=wRaw.replace(',','.');if(wv===''&&x.weight==null)wv='0';
+  const w=Number(wv),r=Number(rRaw.replace(',','.'));
+  if(wv===''||rRaw===''||isNaN(w)||isNaN(r)||r<=0||w<0){$('coachText').textContent='Vul bij deze set zowel het gewicht als het aantal herhalingen in.';return}
+  clearPep();
+  const ev=evaluateSet(x,i,w,r);
+  const now=new Date().toISOString();
+  const existing=db.logs.find(l=>l.sid===sessionStart&&l.exId===key&&l.set===i+1);
+  if(existing){existing.weight=w;existing.reps=r;existing.date=now}
+  else db.logs.push({date:now,sid:sessionStart,day:currentDay,exId:key,exercise:x.exercise,weight:w,reps:r,set:i+1});
+  sessionTypes[key+'#'+i]=ev.type;
+  sessionSets[key][i]={w:wRaw,r:rRaw,logged:true};
+  persist();
+  let type=ev.type;
+  const before=sessionTypes[key+'#'+(i-1)];
+  if(isWorse(type)&&i>0&&isWorse(before))type='push';
+  let text=pick(type,{w,r,n:ev.n,kg:ev.kg});
+  if(type==='pr'&&ev.cmpType==='moreReps')text+=' '+pick('prMore',{n:ev.n});
+  else if(type==='pr'&&ev.cmpType==='heavier')text+=' '+pick('prHeavier',{kg:ev.kg});
+  const last=loggedCount(x)===x.sets;
+  if(last)text+=' '+pick('lastSet',{name:spokenName(x)});
+  $('coachText').textContent=text;
+  speak(text,type==='pr'?'high':(type==='push'||type==='fewerReps')?'firm':'normal');
+  renderSetInputs();renderAll();
+  if(last)stopRest();else if($('autoRest').checked)startRest();
+}
+function nextExercise(){captureDrafts();stopRest();clearPep();if(currentIndex<db.schema.filter(x=>x.day===currentDay).length-1){currentIndex++;renderExercise();speak($('coachText').textContent);startSetPep(28000+Math.random()*10000)}else finishDay();}
+function prevExercise(){if(currentIndex>0){captureDrafts();stopRest();clearPep();currentIndex--;renderExercise()}}
+function finishDay(){if(!currentDay)return;
+  const types=Object.values(sessionTypes);const sets=types.length,pr=types.filter(t=>t==='pr').length,better=types.filter(t=>t==='moreReps'||t==='heavier').length;
+  db.sessions.push({day:currentDay,start:sessionStart||new Date().toISOString(),end:new Date().toISOString(),sid:sessionStart});persist();stopRest();clearPep();
+  let text;
+  if(!sets)text=pick('finishNone',{});
+  else if(pr)text=pick('finishPr',{sets,prTxt:pr===1?'één nieuw record':pr+' nieuwe records'});
+  else if(better)text=pick('finishBetter',{sets,better});
+  else text=pick('finishPlain',{sets});
+  currentDay=null;sessionStart=null;$('status').textContent='Klaar om te trainen';renderAll();show('home');speak(text,'calm');}
+function endWorkout(){if(confirm('Training stoppen? Alleen opgeslagen sets blijven bewaard.')){stopRest();clearPep();currentDay=null;sessionStart=null;speechSynthesisCancel();$('status').textContent='Klaar om te trainen';show('home')}}
+
+/* ---------- Oppeppen tijdens de set ---------- */
+let pepTimer=null;
+function clearPep(){clearTimeout(pepTimer);pepTimer=null}
+function startSetPep(delayMs){
+  clearPep();
+  if(!currentDay||store.get('gymBuddyPep','1')==='0')return;
+  if(Math.random()>0.65)return; // niet elke set, alleen af en toe
+  const delay=delayMs??(18000+Math.random()*12000);
+  pepTimer=setTimeout(()=>{
+    pepTimer=null;const x=current();if(!x||!currentDay)return;
+    if('speechSynthesis'in window&&speechSynthesis.speaking)return;
+    const key=keyOf(x);let idx=0;while(idx<x.sets-1&&sessionTypes[key+'#'+idx])idx++;
+    const left=x.sets-loggedCount(x);
+    const prev=priorSession(key);const ps=prev?(prev.find(s=>s.set===idx+1)||prev[prev.length-1]):null;
+    let text;
+    if(left===1&&Math.random()<0.6)text=pick('pepLast');
+    else if(ps&&Math.random()<0.4)text=pick('pepPrev',{reps:ps.reps});
+    else text=pick('pep');
+    $('coachText').textContent=text;speak(text,'firm');
+  },delay);
+}
+
+/* ---------- Rusttimer ---------- */
+function startRest(){clearPep();clearInterval(restInterval);restEnd=Date.now()+restSecs*1000;restRunning=true;$('timer').classList.add('run');$('restBtn').textContent='Stop rust';tickRest();restInterval=setInterval(tickRest,250)}
+function stopRest(reset=true){clearInterval(restInterval);restRunning=false;$('timer').classList.remove('run');$('restBtn').textContent='Rust starten';if(reset){restLeft=restSecs;updateTimer()}}
+function toggleRest(){if(restRunning){stopRest();startSetPep()}else startRest()}
+function tickRest(){restLeft=Math.max(0,Math.ceil((restEnd-Date.now())/1000));updateTimer();if(restLeft<=0){stopRest(false);announceRestEnd()}}
+function adjustRest(d){if(restRunning){restEnd+=d*1000;tickRest()}else{restSecs=clamp(restSecs+d,15,600);store.set('gymBuddyRestSecs',restSecs);restLeft=restSecs;updateTimer()}}
+function announceRestEnd(){const x=current();if(!x||!currentDay)return;const left=x.sets-loggedCount(x);const text=left===1?pick('restEndLast'):pick('restEnd');$('coachText').textContent=text;speak(text);startSetPep()}
+function updateTimer(){$('timer').textContent=`${String(Math.floor(restLeft/60)).padStart(2,'0')}:${String(restLeft%60).padStart(2,'0')}`}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&restRunning)tickRest()});
+
+/* ---------- Stem ---------- */
+let availableVoices=[];
+function voiceQuality(v){return /natural/i.test(v.name)?3:/premium|enhanced|verbeterd/i.test(v.name)?2:/siri/i.test(v.name)?1:0}
+function dutchVoices(){return availableVoices.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('nl')).sort((a,b)=>voiceQuality(b)-voiceQuality(a))}
+function refreshVoices(){
+ if(!('speechSynthesis'in window))return;
+ availableVoices=speechSynthesis.getVoices();
+ const select=$('voiceSelect'); if(!select)return;
+ const previous=store.get('gymBuddyVoice','');
+ const dutch=dutchVoices();
+ const choices=dutch.length?dutch:availableVoices;
+ select.innerHTML='<option value="">Automatische Nederlandse stem</option>'+choices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+ if(previous && choices.some(v=>v.voiceURI===previous))select.value=previous;
+}
+function saveVoiceSettings(){
+ const select=$('voiceSelect');if(select)store.set('gymBuddyVoice',select.value);
+ const rate=$('voiceRate');if(rate)store.set('gymBuddyRate',rate.value);
+ const pitch=$('voicePitch');if(pitch)store.set('gymBuddyPitch',pitch.value);
+ const on=$('voiceOn');if(on)store.set('gymBuddyVoiceOn',on.checked?'1':'0');
+ const ar=$('autoRest');if(ar)store.set('gymBuddyAutoRest',ar.checked?'1':'0');
+ const pp=$('pepOn');if(pp)store.set('gymBuddyPep',pp.checked?'1':'0');
+}
+function loadVoiceSettings(){
+ refreshVoices();
+ const rate=store.get('gymBuddyRate','1.05'), pitch=store.get('gymBuddyPitch','1.08');
+ if($('voiceRate')){$('voiceRate').value=rate;$('rateValue').textContent=rate+'×';}
+ if($('voicePitch')){$('voicePitch').value=pitch;$('pitchValue').textContent=pitch;}
+ if($('voiceSelect'))$('voiceSelect').value=store.get('gymBuddyVoice','');
+ if($('voiceOn'))$('voiceOn').checked=store.get('gymBuddyVoiceOn','1')!=='0';
+ if($('autoRest'))$('autoRest').checked=store.get('gymBuddyAutoRest','1')!=='0';
+ if($('pepOn'))$('pepOn').checked=store.get('gymBuddyPep','1')!=='0';
+}
+function speechSynthesisCancel(){try{if('speechSynthesis'in window)speechSynthesis.cancel()}catch(e){}}
+function speak(text, energy='normal'){
+ if(!('speechSynthesis'in window)||store.get('gymBuddyVoiceOn','1')==='0')return;
+ speechSynthesis.cancel();
+ const voiceId=store.get('gymBuddyVoice','');
+ const voice=availableVoices.find(v=>v.voiceURI===voiceId)||dutchVoices()[0];
+ const baseRate=Number(store.get('gymBuddyRate',1.05));
+ const basePitch=Number(store.get('gymBuddyPitch',1.08));
+ // Korte zinnen met lichte wisseling in tempo en toonhoogte klinken minder monotoon dan één lange tekst.
+ const parts=String(text).match(/[^.!?]+[.!?]?/g)||[String(text)];
+ parts.map(s=>s.trim()).filter(Boolean).forEach(part=>{
+   const u=new SpeechSynthesisUtterance(part);
+   u.lang='nl-NL'; if(voice)u.voice=voice;
+   let r=baseRate,p=basePitch;
+   if(/!$/.test(part)||/kom op|lekker|sterk|record|knap|mooi|vooruitgang/i.test(part)){r+=0.03;p+=0.06}
+   if(energy==='high'){r+=0.04;p+=0.08}
+   if(energy==='firm'){r-=0.03;p-=0.05}
+   if(energy==='calm'){r-=0.04;p-=0.03}
+   r+=(Math.random()-0.5)*0.06;p+=(Math.random()-0.5)*0.08;
+   u.rate=clamp(r,0.7,1.3);u.pitch=clamp(p,0.6,1.4);
+   speechSynthesis.speak(u);
+ });
+}
+function testCoachVoice(){
+ if(!('speechSynthesis'in window)){alert('Spraak wordt niet ondersteund in deze browser.');return;}
+ speak(pick('moreReps',{n:2})+' '+pick('fewerReps',{n:1})+' '+pick('restEnd'));
+}
+function speakCoach(){speak($('coachText').textContent)}
+if('speechSynthesis'in window){refreshVoices();speechSynthesis.onvoiceschanged=()=>{refreshVoices();loadVoiceSettings()};}
+
+/* ---------- Progressie, bibliotheek, back-up ---------- */
+function labelFor(l){const x=db.schema.find(s=>keyOf(s)===l.exId);return x?label(x):l.exercise}
+function resultTxt(l){return l.weight>0?`${fmt(l.weight)} kg × ${l.reps}`:`eigen gewicht × ${l.reps}`}
+function renderProgress(){ $('progressSessions').textContent=db.sessions.length;$('progressSets').textContent=db.logs.length;const max=db.logs.length?Math.max(...db.logs.map(x=>x.weight)):null;$('progressPR').textContent=max==null?'—':fmt(max)+' kg';
+ $('historyList').innerHTML=db.logs.slice().reverse().slice(0,15).map(l=>`<div class="listitem"><b>${esc(labelFor(l))}</b><br><small>${new Date(l.date).toLocaleDateString('nl-NL')} · ${resultTxt(l)} · set ${l.set}</small></div>`).join('')||'<p class="muted">Je eerste training moet nog gelogd worden.</p>';
+ const best={};db.logs.forEach(l=>{const s=e1rm(l.weight,l.reps);if(!best[l.exId]||s>best[l.exId].s)best[l.exId]={s,l}});
+ const rows=db.schema.filter(x=>best[keyOf(x)]).map(x=>{const l=best[keyOf(x)].l;return `<div class="listitem"><b>${esc(label(x))}</b><br><small>${resultTxt(l)} · ${new Date(l.date).toLocaleDateString('nl-NL')}</small></div>`});
+ $('recordsList').innerHTML=rows.join('')||'<p class="muted">Zodra je sets logt, verschijnen je beste sets hier.</p>'}
+function renderLibrary(){const q=($('search')?.value||'').toLowerCase();$('libraryList').innerHTML=db.schema.filter(x=>(label(x)+' '+x.equipment).toLowerCase().includes(q)).map(x=>`<div class="listitem"><b>${esc(label(x))}</b><br><small>${esc(x.day)} · ${esc(x.equipment)} · ${x.sets} × ${esc(x.reps)}</small></div>`).join('')}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gym-buddy-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.schema)||!Array.isArray(d.logs))throw Error();if(!confirm('Dit vervangt alle gegevens op dit apparaat door de back-up. Doorgaan?'))return;db=d;migrate();persist();renderAll();alert('Back-up geïmporteerd.')}catch(err){alert('Dit bestand lijkt geen geldige Gym Buddy-back-up.')}};r.readAsText(f);e.target.value=''}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+load();loadVoiceSettings();
+</script></body></html>
